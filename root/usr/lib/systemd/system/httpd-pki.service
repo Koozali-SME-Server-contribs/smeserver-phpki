@@ -1,0 +1,9 @@
+[Unit]
+Description=Certificate management
+After=network.service
+[Service]
+Type=forking
+ExecStart=/usr/sbin/systemd/httpd-pki
+[Install]
+WantedBy=sme-server.target
+

@@ -1,0 +1,12 @@
+{
+    $OUT .= "";
+    foreach my $line (@lines)
+    {
+        chomp $line;
+        next if grep { /^$/ } $line ;
+        push @lines, $_;
+
+	$OUT .= "$line\n";
+    }
+	$OUT .= "?>";
+}

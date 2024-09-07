@@ -1,0 +1,8 @@
+<lexicon lang="fr" params="lexicon_params()">
+    <!-- vim: ft=xml
+    -->
+    <entry>
+        <base>Certificate Management</base>
+        <trans>Gestion des certificats</trans>
+    </entry>
+</lexicon>
