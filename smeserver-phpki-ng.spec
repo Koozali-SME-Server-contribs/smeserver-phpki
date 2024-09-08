@@ -4,7 +4,7 @@
 
 Name:		smeserver-phpki-ng
 Version:        0.3
-Release: 	23%{?dist}
+Release: 	24%{?dist}
 Summary:        php integration into SME server
 
 Group:          Applications/System
@@ -19,15 +19,15 @@ Source:         %{name}-%{version}.tar.xz
 BuildRoot:      %{_tmppath}/%{name}-%{version}
 BuildArch:      noarch
 
-BuildRequires:	e-smith-devtools
+BuildRequires: smeserver-devtools
 
 Requires:	mod_auth_tkt
 Requires:	openvpn
-Requires:	e-smith-base
+Requires: smeserver-base
 Requires:	phpki-ng >= 0.84-14
 Requires:	php-process
-Requires: 	e-smith-manager >= 2.6.0-22
-Requires: 	e-smith-apache >= 2.6.0-19
+Requires: smeserver-manager >= 2.6.0-22
+Requires: smeserver-apache >= 2.6.0-19
 Requires:       smeserver-php >= 3.0.0-44
 Provides:       smeserver-phpki
 #Obsoletes:	smeserver-phpki
@@ -40,6 +40,9 @@ This package contains specific configuration for SME server
 
 
 %changelog
+* Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 0.3-24.sme
+- Fix e-smith references in smeserver-phpki-ng [SME: 12732]
+
 * Sat Sep 07 2024 cvs2git.sh aka Brian Read <brianr@koozali.org> 0.3-23.sme
 - Roll up patches and move to git repo [SME: 12338]
 
