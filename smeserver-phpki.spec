@@ -2,9 +2,9 @@
 # Authority: vip-ire
 # Name: Daniel Berteaud
 
-Name:		smeserver-phpki-ng
+Name:		smeserver-phpki
 Version:        0.3
-Release: 	24%{?dist}
+Release: 	25%{?dist}
 Summary:        php integration into SME server
 
 Group:          Applications/System
@@ -24,13 +24,12 @@ BuildRequires: smeserver-devtools
 Requires:	mod_auth_tkt
 Requires:	openvpn
 Requires: smeserver-base
-Requires:	phpki-ng >= 0.84-14
+Requires:	phpki >= 0.84-14
 Requires:	php-process
 Requires: smeserver-manager >= 2.6.0-22
 Requires: smeserver-apache >= 2.6.0-19
 Requires:       smeserver-php >= 3.0.0-44
-Provides:       smeserver-phpki
-#Obsoletes:	smeserver-phpki
+Provides:       smeserver-phpki-ng
 
 %description
 PHPki is an Open Source Web application for managing a multi-agency PKI for HIPAA compliance.
@@ -40,6 +39,9 @@ This package contains specific configuration for SME server
 
 
 %changelog
+* Wed Sep 10 2025 Jean-Philippe Pialasse <jpp@koozali.org> 0.3-25.sme
+- rename to smeserver-phpki as upstream abandonned
+
 * Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 0.3-24.sme
 - Fix e-smith references in smeserver-phpki-ng [SME: 12732]
 

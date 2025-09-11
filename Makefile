@@ -1,6 +1,6 @@
-# Makefile for source rpm: smeserver-phpki-ng
+# Makefile for source rpm: smeserver-phpki
 # $Id: Makefile,v 1.1 2020/11/24 16:28:21 jcrisp Exp $
-NAME := smeserver-phpki-ng
+NAME := smeserver-phpki
 SPECFILE = $(firstword $(wildcard *.spec))
 
 define find-makefile-common
