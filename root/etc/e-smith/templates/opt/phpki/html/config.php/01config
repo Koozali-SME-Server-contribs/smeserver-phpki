@@ -4,13 +4,17 @@
     our $KeySize = $modSSL{KeySize} ||'4096';
     our $FQDN = "$SystemName.$DomainName";
     our $Country = $modSSL{Country} || "--";
+    $Country =~ s/'/\\'/g;
     our $State = $modSSL{State} || "----";
     our $commonName = $modSSL{CommonName} || $FQDN;
     our $crt = "/home/e-smith/ssl.crt/$FQDN.crt";
     our $key = "/home/e-smith/ssl.key/$FQDN.key";
     our $defaultCity = $ldap{defaultCity} || '-';
+    $defaultCity =~ s/'/\\'/g;
     our $defaultCompany = $ldap{defaultCompany} || $commonName ;
+    $defaultCompany =~ s/'/\\'/g;
     our $defaultDepartment = $ldap{defaultDepartment} || '-';
+    $defaultDepartment =~ s/'/\\'/g;
     our $email = "admin\@$DomainName";
     our @subjectAlt = `/sbin/e-smith/generate-subjectaltnames`;
     chomp @subjectAlt;
@@ -30,8 +34,11 @@
     # crop fields that are too long for X509:
     $Country = substr($Country, 0, 2);
     $defaultCity = substr($defaultCity, 0, 128);
+    $defaultCity =~ s/'/\\'/g;
     $defaultCompany = substr($defaultCompany, 0, 64);
+    $defaultCompany =~ s/'/\\'/g;
     $defaultDepartment = substr($defaultDepartment, 0, 64);
+    $defaultDepartment =~ s/'/\\'/g;
     $email = substr($email, 0, 64);
     $commonName = substr($commonName, 0, 64);
     $OUT="";

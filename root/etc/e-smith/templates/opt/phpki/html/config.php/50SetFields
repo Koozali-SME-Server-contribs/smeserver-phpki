@@ -4,16 +4,16 @@
   my $street = ${ldap}{defaultStreet} || "Address Line #1";
     @lines = map {
                 m:\$config\['common_name'\]:  &&       s/.*/\$config['common_name']='$commonName';/;
-		m:\$config\['unit'\]:  &&       s/.*/\$config['unit']='$defaultDepartment';/;
+                m:\$config\['unit'\]:  &&       s/.*/\$config['unit']='$defaultDepartment';/;
                 m:\$config\['keysize'\]:  &&       s/.*/\$config['keysize']='4096';/;
                 m:\$config\['country'\]:  &&       s/.*/\$config['country']='$Country';/;
                 m:\$config\['province'\]:  &&       s/.*/\$config['province']='$State';/;
                 m:\$config\['locality'\]:  &&       s/.*/\$config['locality']='$defaultCity';/;
                 m:\$config\['organization'\]:  &&       s/.*/\$config['organization']='$defaultCompany';/;
                 m:\$config\['contact'\]:  &&       s/.*/\$config['contact']='$email';/;
-		m:\$config\['base_url'\]:  &&       s/.*/\$config['base_url']='https:\/\/$commonName\/phpki\/';/;
-		s/(^|\n)[\n\s]*/$1/g;;
-		$_
+                m:\$config\['base_url'\]:  &&       s/.*/\$config['base_url']='https:\/\/$commonName\/phpki\/';/;
+                s/(^|\n)[\n\s]*/$1/g;;
+                $_
         } @lines;
     push @lines, "\$config['common_name']='$commonName';" unless grep( /\$config\['common_name'\]/ ,@lines);
     push @lines, "\$config['unit']='$defaultDepartment';" unless grep( /\$config\['unit'\]/ ,@lines);

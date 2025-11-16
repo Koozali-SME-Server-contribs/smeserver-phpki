@@ -26,7 +26,7 @@ safe_symlink("restart", "root/etc/e-smith/events/logrotate/services2adjust/httpd
 
 
 # our event specific for updating with yum without reboot
-$event = "smeserver-phpki-ng-update";
+$event = "smeserver-phpki-update";
 #add here the path to your templates needed to expand
 #see the /etc/systemd/system-preset/49-koozali.preset should be present for systemd integration on all you yum update event
 
