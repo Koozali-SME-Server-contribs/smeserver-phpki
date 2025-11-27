@@ -4,7 +4,7 @@
 
 Name:		smeserver-phpki
 Version:        0.3
-Release: 	26%{?dist}
+Release: 	27%{?dist}
 Summary:        php integration into SME server
 
 Group:          Applications/System
@@ -39,7 +39,7 @@ This package contains specific configuration for SME server
 
 
 %changelog
-* Sun Nov 16 2025 Jean-Philippe Pialasse <jpp@koozali.org> 0.3-26.sme
+* Sun Nov 16 2025 Jean-Philippe Pialasse <jpp@koozali.org> 0.3-27.sme
 - sanitize ldap fields [SME: 12297]
 - rename update event
 
