@@ -13,21 +13,16 @@
         else{
             $OUT .= "    ProxyPass /phpki http://127.0.0.1:${'httpd-pki'}{TCPPort}/phpki\n";
             $OUT .= "    ProxyPassReverse /phpki http://127.0.0.1:${'httpd-pki'}{TCPPort}/phpki\n";
+            # mod_auth_tkt needs to know the protocol to write  307 redirection
+            $OUT .= "    RequestHeader set X-Forwarded-Proto \"https\"\n";
+
         }
 
         $OUT .=<<"HERE";
-
-	#LoadModule proxy_ajp_module modules/mod_proxy_ajp.so
-	#LoadModule proxy_connect_module modules/mod_proxy_connect.so
-	#LoadModule proxy_express_module modules/mod_proxy_express.so
-	#LoadModule proxy_fcgi_module modules/mod_proxy_fcgi.so
-	#LoadModule proxy_ftp_module modules/mod_proxy_ftp.so
-	#LoadModule proxy_scgi_module modules/mod_proxy_scgi.so
-	#LoadModule proxy_wstunnel_module modules/mod_proxy_wstunnel.so
-
     <Location /phpki>
         SSLRequireSSL on
         Require ip $localAccess $externalSSLAccess
+        Header edit Location ^http: https:
     </Location>
     # we want Public access to  ns_revoke_query.php
     <Location /phpki/ns_revoke_query.php>

@@ -2,20 +2,6 @@
 
 use esmith::Build::CreateLinks  qw(:all);
 
-# Start and stop links
-
-#service_link_enhanced("httpd-pki", "S86", "7");
-#service_link_enhanced("httpd-pki", "K15", "6");
-#service_link_enhanced("httpd-pki", "K15", "0");
-#service_link_enhanced("httpd-pki", "K15", "1");
-
-#safe_symlink("../daemontools" , 'root/etc/rc.d/init.d/supervise/httpd-pki');
-#safe_symlink("/var/service/httpd-pki" , 'root/service/httpd-pki');
-
-# Panel links
-
-panel_link("phpki", 'manager');
-
 # Events links
 event_link("phpki-fixtakey", qw(bootstrap-console-save post-upgrade), "50");
 event_link("phpki-fixownership", qw(bootstrap-console-save post-upgrade), "02");

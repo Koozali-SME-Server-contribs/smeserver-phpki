@@ -4,7 +4,7 @@
 
 Name:		smeserver-phpki
 Version:        0.3
-Release: 	28%{?dist}
+Release: 	29%{?dist}
 Summary:        php integration into SME server
 
 Group:          Applications/System
@@ -39,6 +39,9 @@ This package contains specific configuration for SME server
 
 
 %changelog
+* Wed Feb 25 2026 Jean-Philippe Pialasse <jpp@koozali.org> 0.3-29.sme
+- add smanager support; remove server-manager support
+
 * Mon Feb 09 2026 Jean-Philippe Pialasse <jpp@koozali.org> 0.3-28.sme
 - allow passwordless smanager access [SME: 13429]
 
