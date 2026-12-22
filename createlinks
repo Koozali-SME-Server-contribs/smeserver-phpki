@@ -41,6 +41,6 @@ safe_symlink("restart", "root/etc/e-smith/events/$event/services2adjust/httpd-e-
 safe_symlink("restart", "root/etc/e-smith/events/$event/services2adjust/php73-php-fpm");
 
 use esmith::Build::Backup qw(:all);
-backup_includes("smeserver-phpki-ng", qw(
+backup_includes("smeserver-phpki", qw(
 /opt/phpki/
 ));
