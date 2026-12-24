@@ -5,6 +5,7 @@ use warnings;
 use Time::Piece;
 use Time::Seconds;
 use File::Spec;
+use esmith::ConfigDB;
 
 our $VERSION = '1.00';
 
@@ -309,56 +310,117 @@ sub create_pkcs12 {
     return $rc == 0 ? 1 : 0;
 }
 
-sub _create_pkcs12 {
+# Check if phpki is installed and configured
+sub is_phpki_available {
+    my ($self) = @_;
+    return ( -d $self->{store_dir} && -r $self->{ca_cert} ) ? 1 : 0;
+}
+
+sub create_cert {
     my ( $self, %args ) = @_;
-    my $user     = $args{user}     or die "Missing 'user'\n";
-    my $out_file = $args{out_file} or die "Missing 'out_file'\n";
-    my $pw_file  = $args{pw_file}; # or die "Missing 'pw_file'\n";
-    my $nickname = $args{nickname} || $user;
+    my $domain = 'localhost';
+    eval {
+        require esmith::ConfigDB;
+        my $cdb = esmith::ConfigDB->open_ro();
+        $domain = $cdb->get_value('DomainName') || 'localhost' if $cdb;
+    };
+    my $email     = $args{email}     || "admin\@$domain";
+    my $phpki_cfg    = $self->_get_phpki_config();
+    my $default_days = ( $phpki_cfg->{expiry} && $phpki_cfg->{expiry} =~ /^\d+$/ )
+                     ? $phpki_cfg->{expiry} * 365
+                     : 3650;
+    my $cn        = $args{cn}        or die "Missing 'cn'\n";
+    my $cert_type = $args{cert_type} || 'vpn_server_ext';
+    my $days      = $args{days}      || $default_days;
+    my $key_bits  = $args{key_bits}  || $phpki_cfg->{keysize} || 4096;
+    my $passwd    = $args{passwd}    // '';
+    my $ca_pass   = $phpki_cfg->{ca_pwd} // '';
 
-    ($out_file) = ( $out_file =~ m{^(/[a-zA-Z0-9._/\-]+)$} ) or die "Invalid out_file\n";
-    ($pw_file)  = ( $pw_file  =~ m{^(/[a-zA-Z0-9._/\-]+)$} ) or die "Invalid pw_file\n";
-    ($nickname) = ( $nickname =~ /^([a-zA-Z0-9._\-@ ]+)$/ )  or die "Invalid nickname\n";
+    # normalize name of sections
+    $cert_type .= '_ext' if $cert_type =~ /^(vpn_server|vpn_client|vpn_client_server)$/;
 
-    my $entry = $self->get_last_valid_user_entry($user)
-        or die "No valid certificate found for '$user'\n";
+    return undef unless -d $self->{store_dir} && -r $self->{ca_cert};
 
-    my $cert = $self->_resolve_cert_path($entry)
-        or die "Certificate file missing for serial $entry->{serial}\n";
-    my $key  = $self->_resolve_key_path($entry)
-        or die "Private key file missing for serial $entry->{serial}\n";
+    my $store     = $self->{store_dir};
+    ( my $base_dir = $store ) =~ s{/CA/?$}{};
+    my $cnf       = "$base_dir/config/openssl.cnf";
+    my $serial_f  = "$store/serial";
+    my $priv_dir  = "$store/private";
+    my $certs_dir = "$store/newcerts";
 
-    my $passout = ( defined $pw_file && $pw_file ne '' )
-        ? "file:$pw_file"
-        : 'pass:';
+    return undef unless -r $cnf && -r $serial_f;
 
-    my @cmd = (
-        $self->{openssl}, 'pkcs12', '-export',
-        '-in',       $cert,
-        '-inkey',    $key,
-        '-certfile', $self->{ca_cert},
-        '-name',     $nickname,
-        '-out',      $out_file,
-        '-passin',   'pass:',
-        '-passout',  $passout,
+    # Lire le prochain numéro de série (ex: 05) avant signature
+    my $serial = _slurp($serial_f);
+    $serial =~ s/\s+//g;
+    return undef unless $serial =~ /^[0-9A-Fa-f]+$/;
+
+    my $key_out  = "$priv_dir/${serial}.pem";
+    my $csr_tmp  = "/tmp/phpki_req_${serial}_$$.csr";
+    my $cert_out = "$certs_dir/${serial}.pem";
+
+    # Récupération du Subject de base de la CA (C, ST, L, O, OU)
+    my $ca_subj = _run_capture(
+        '/usr/bin/openssl', 'x509', '-in', $self->{ca_cert}, '-noout', '-subject', '-nameopt', 'RFC2253'
     );
+    my %dn = ( C => 'CA', ST => 'Quebec', L => 'Quebec', O => 'SME Server', OU => 'VPN' );
+    if ( defined $ca_subj ) {
+        for my $part ( split /,/, $ca_subj ) {
+            if ( $part =~ /\b(C|ST|L|O|OU)=([^,\n]+)/ ) {
+                $dn{$1} = $2;
+            }
+        }
+    }
 
-#my @cmd = (
-#        $self->{openssl}, 'pkcs12', '-export',
-#        '-in',       $cert,
-#        '-inkey',    $key,
-#        '-certfile', $self->{ca_cert},
-#        '-name',     $nickname,
-#        '-out',      $out_file,
-#        '-passin',   'pass:',
-#        '-passout',  "file:$pw_file",
-#    );
+    my $subj = "/C=$dn{C}/ST=$dn{ST}/L=$dn{L}/O=$dn{O}/OU=$dn{OU}/CN=$cn";
+    $subj   .= "/emailAddress=$email" if length $email;
 
+    # 1. Génération de la clé privée + CSR
     my $old_umask = umask(0077);
-    my $rc = system(@cmd);
+    my @req_cmd = (
+        '/usr/bin/openssl', 'req', '-new',
+        '-newkey', 'rsa:2048',
+        '-config', $cnf,
+        '-subj',   $subj,
+        '-keyout', $key_out,
+        '-out',    $csr_tmp,
+    );
+    push @req_cmd, ( length $passwd ? ( '-passout', "pass:$passwd" ) : ('-nodes') );
+
+    my $out_req = _run_capture(@req_cmd);
     umask($old_umask);
 
-    return $rc == 0 ? 1 : 0;
+    if ( !defined $out_req || !-r $csr_tmp ) {
+        unlink $key_out, $csr_tmp;
+        warn "PHPKI create_cert req failed: $out_req\n";
+        return undef;
+    }
+
+    # 2. Signature par la CA PHPki (met à jour index.txt et incrémente serial)
+    my @ca_cmd = (
+        '/usr/bin/openssl', 'ca', '-batch',
+        '-config',     $cnf,
+        '-extensions', $cert_type,
+        '-days',       $days,
+        '-in',         $csr_tmp,
+        '-out',        $cert_out,
+    );
+    push @ca_cmd, ( '-passin', "pass:$ca_pass" ) if length $ca_pass;
+
+    my $out_ca = _run_capture(@ca_cmd);
+    unlink $csr_tmp;
+
+    if ( !defined $out_ca || !-r $cert_out ) {
+        unlink $key_out, $cert_out;
+        warn "PHPKI create_cert ca failed: $out_ca\n";
+        return undef;
+    }
+
+    # Permissions compatibles PHPki (apache/www) et root
+    chmod 0640, $key_out;
+    chmod 0644, $cert_out;
+
+    return $serial;
 }
 
 sub _parse_asn1_time {
@@ -368,6 +430,11 @@ sub _parse_asn1_time {
     if ( $raw =~ /^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})Z$/ ) {
         my $year = $1 >= 50 ? "19$1" : "20$1";
         my $t = eval { Time::Piece->strptime( "$year$2$3$4$5$6", '%Y%m%d%H%M%S' ) };
+        return $t ? $t->epoch : undef;
+    }
+
+    if ( $raw =~ /^(\d{14})Z$/ ) {
+        my $t = eval { Time::Piece->strptime( $1, '%Y%m%d%H%M%S' ) };
         return $t ? $t->epoch : undef;
     }
 
@@ -396,6 +463,20 @@ sub _run_capture {
     my $out = <$fh>;
     my $ok  = close $fh;
     return $ok ? $out : undef;
+}
+
+sub _get_phpki_config {
+    my ($self) = @_;
+    ( my $base_dir = $self->{store_dir} ) =~ s{/CA/?$}{};
+    my $cfg = "$base_dir/config/config.php";
+    return {} unless -r $cfg;
+
+    my $txt = _slurp($cfg) // '';
+    my %conf;
+    while ( $txt =~ /\$config\['([^']+)'\]\s*=\s*(?:['"]([^'"]*)['"]|(\d+))\s*;/g ) {
+        $conf{$1} = defined $2 ? $2 : $3;
+    }
+    return \%conf;
 }
 
 1;

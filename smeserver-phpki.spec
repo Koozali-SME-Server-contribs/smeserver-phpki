@@ -4,7 +4,7 @@
 
 Name:		smeserver-phpki
 Version:        0.3
-Release: 	30%{?dist}
+Release: 	31%{?dist}
 Summary:        php integration into SME server
 
 Group:          Applications/System
@@ -21,7 +21,7 @@ BuildArch:      noarch
 
 BuildRequires: smeserver-devtools
 BuildRequires: perl-generators
-Requires: perl-PHPKI = %{version}-%{release}
+Requires: perl-esmith-PHPKI = %{version}-%{release}
 
 Requires:	mod_auth_tkt
 Requires:	openvpn
@@ -39,15 +39,18 @@ With it, you may create and centrally manage X.509 certificates for use with S/M
 e-mail clients, SSL servers, and VPN applications.
 This package contains specific configuration for SME server
 
-%package -n perl-PHPKI
+%package -n perl-esmith-PHPKI
 Summary: Perl modules for PHPKI management
 Group: Development/Libraries
 
-%description -n perl-PHPKI
+%description -n perl-esmith-PHPKI
 Perl modules for managing PHPKI certificates on SME Server.
 
 
 %changelog
+* Thu Dec 24 2026 Jean-Philippe Pialasse <jpp@koozali.org> 0.3-31.sme
+- improvements  [SME: 13928]
+
 * Tue Dec 22 2026 Jean-Philippe Pialasse <jpp@koozali.org> 0.3-30.sme
 - add perl PHPKI [SME: 13928]
 
@@ -218,7 +221,7 @@ rm -rf $RPM_BUILD_ROOT
 %files -f %{name}-%{version}-filelist
 %defattr(-,root,root)
 
-%files -n perl-PHPKI
+%files -n perl-esmith-PHPKI
 %defattr(-,root,root)
 %{perl_vendorlib}/esmith/PHPKI*
 
